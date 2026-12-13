@@ -1,0 +1,31 @@
+name: Render video
+on:
+  workflow_dispatch:
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Bongkar zip
+        run: unzip -q -o ac-netes.zip
+      - name: Library Chromium
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libnss3 libdbus-1-3 libatk1.0-0 libasound2t64 libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libgbm-dev libatk-bridge2.0-0 libcups2
+      - name: Install
+        run: npm ci
+        working-directory: ac-netes
+      - name: Siapkan browser
+        run: npx remotion browser ensure
+        working-directory: ac-netes
+      - name: Render
+        run: npx remotion render src/index.ts Main out/video.mp4 --codec=h264 --crf=18
+        working-directory: ac-netes
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ac-netes-mp4
+          path: ac-netes/out/video.mp4
