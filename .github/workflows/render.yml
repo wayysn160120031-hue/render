@@ -6,27 +6,27 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
+      fail-fast: false
       matrix:
         part: [0, 1, 2, 3]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Ekstrak Zip
         run: unzip -o peluru_kartun3d.zip -x '.github/*'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 24
       - name: Pasang alat
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-dejavu-core
-          npm install
-          npx playwright install --with-deps chromium
+          npm install ffmpeg-static@5.2.0
+          npx playwright install chromium
       - name: Render bagian ${{ matrix.part }}
         run: |
+          FFMPEG=$(node -p "require('ffmpeg-static')")
           A=$(( ${{ matrix.part }} * 731 ))
           node render.js $A $(( A + 731 ))
-          ffmpeg -framerate 30 -start_number $A -i frames/%06d.jpg -c:v libx264 -crf 18 -pix_fmt yuv420p part${{ matrix.part }}.mp4
-      - uses: actions/upload-artifact@v4
+          "$FFMPEG" -framerate 30 -start_number $A -i frames/%06d.jpg -c:v libx264 -crf 18 -pix_fmt yuv420p part${{ matrix.part }}.mp4
+      - uses: actions/upload-artifact@v6
         with:
           name: part${{ matrix.part }}
           path: part${{ matrix.part }}.mp4
@@ -36,20 +36,23 @@ jobs:
     needs: frames
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
       - name: Ekstrak audio
         run: unzip -o peluru_kartun3d.zip audio.m4a
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           pattern: part*
           merge-multiple: true
       - name: Gabungkan video dan suara
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          npm install --no-package-lock ffmpeg-static@5.2.0
+          FFMPEG=$(node -p "require('ffmpeg-static')")
           for i in 0 1 2 3; do echo "file part$i.mp4"; done > list.txt
-          ffmpeg -f concat -i list.txt -i audio.m4a -map 0:v -map 1:a -c copy -movflags +faststart hasil.mp4
-      - uses: actions/upload-artifact@v4
+          "$FFMPEG" -f concat -i list.txt -i audio.m4a -map 0:v -map 1:a -c copy -movflags +faststart hasil.mp4
+      - uses: actions/upload-artifact@v6
         with:
           name: video-peluru
           path: hasil.mp4
