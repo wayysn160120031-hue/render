@@ -1,0 +1,26 @@
+name: Render video
+on: workflow_dispatch
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Buka zip
+        run: unzip -o proyek.zip -d kerja
+      - name: Pasang alat
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+          cd kerja && npm install && npx playwright install --with-deps chromium
+      - name: Render
+        run: |
+          cd kerja
+          node render.js scene.html 6 30
+          python3 sfx.py
+          ffmpeg -y -framerate 30 -i f/%04d.jpg -i sfx.wav -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest hasil.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video
+          path: kerja/hasil.mp4
