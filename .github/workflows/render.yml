@@ -1,26 +1,55 @@
 name: Render video
 on: workflow_dispatch
+
 jobs:
-  render:
+  frames:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      matrix:
+        part: [0, 1, 2, 3]
     steps:
       - uses: actions/checkout@v4
+      - name: Ekstrak Zip
+        run: unzip -o peluru_kartun3d.zip -x '.github/*'
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Buka zip
-        run: unzip -o proyek.zip -d kerja
       - name: Pasang alat
         run: |
-          sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
-          cd kerja && npm install && npx playwright install --with-deps chromium
-      - name: Render
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          npm install
+          npx playwright install --with-deps chromium
+      - name: Render bagian ${{ matrix.part }}
         run: |
-          cd kerja
-          node render.js scene.html 6 30
-          python3 sfx.py
-          ffmpeg -y -framerate 30 -i f/%04d.jpg -i sfx.wav -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest hasil.mp4
+          A=$(( ${{ matrix.part }} * 731 ))
+          node render.js $A $(( A + 731 ))
+          ffmpeg -framerate 30 -start_number $A -i frames/%06d.jpg -c:v libx264 -crf 18 -pix_fmt yuv420p part${{ matrix.part }}.mp4
       - uses: actions/upload-artifact@v4
         with:
-          name: video
-          path: kerja/hasil.mp4
+          name: part${{ matrix.part }}
+          path: part${{ matrix.part }}.mp4
+          retention-days: 1
+
+  gabung:
+    needs: frames
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ekstrak audio
+        run: unzip -o peluru_kartun3d.zip audio.m4a
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part*
+          merge-multiple: true
+      - name: Gabungkan video dan suara
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          for i in 0 1 2 3; do echo "file part$i.mp4"; done > list.txt
+          ffmpeg -f concat -i list.txt -i audio.m4a -map 0:v -map 1:a -c copy -movflags +faststart hasil.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-peluru
+          path: hasil.mp4
