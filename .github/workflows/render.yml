@@ -4,14 +4,17 @@ on:
 jobs:
   render:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: nama-folder
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - run: npm i
       - run: npx remotion render Scene1 out/scene1.mp4 --gl=angle
       - uses: actions/upload-artifact@v4
         with:
           name: scene1
-          path: out/scene1.mp4
+          path: nama-folder/out/scene1.mp4
