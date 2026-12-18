@@ -8,30 +8,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - name: Siapin project Remotion
-        run: |
-          mkdir -p src
-          mv Scene1Kartrid.tsx src/
-          cat > src/index.ts <<'EOF'
-          import {registerRoot} from "remotion";
-          import {Root} from "./Root";
-          registerRoot(Root);
-          EOF
-          cat > src/Root.tsx <<'EOF'
-          import React from "react";
-          import {Composition} from "remotion";
-          import {Scene1Kartrid, SCENE1_DURATION} from "./Scene1Kartrid";
-          export const Root: React.FC = () => (
-            <Composition id="Scene1" component={Scene1Kartrid} durationInFrames={SCENE1_DURATION} fps={30} width={1920} height={1080} />
-          );
-          EOF
-          cat > tsconfig.json <<'EOF'
-          {"compilerOptions":{"target":"ES2022","module":"ESNext","moduleResolution":"bundler","jsx":"react-jsx","strict":true,"skipLibCheck":true,"esModuleInterop":true,"lib":["DOM","ES2022"]}}
-          EOF
-          npm init -y
-          npm i --save-exact remotion @remotion/cli @remotion/three @remotion/google-fonts react@18 react-dom@18 three @react-three/fiber@8 typescript @types/react@18 @types/three
-      - run: npx remotion render src/index.ts Scene1 out/scene1.mp4 --gl=swangle
+          node-version: 20
+          cache: npm
+      - run: npm i
+      - run: npx remotion render Scene1 out/scene1.mp4 --gl=swangle
       - uses: actions/upload-artifact@v4
         with:
           name: scene1
