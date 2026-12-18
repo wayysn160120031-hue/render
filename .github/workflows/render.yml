@@ -3,7 +3,6 @@ on:
   workflow_dispatch:
 jobs:
   render:
-    name: Render video
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -11,15 +10,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Bongkar zip
-        run: unzip -q -o remotion-scene1.zip
+        run: unzip -q -o peluru_2_project.zip
       - name: Install
-        run: npm i
-      - name: Siapkan browser
-        run: npx remotion browser ensure
+        run: |
+          npm init -y
+          npm i playwright
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          pip install numpy
       - name: Render
-        run: npx remotion render index.ts Scene1 out/scene1.mp4 --gl=swangle
+        run: PAR=4 bash build.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: scene1
-          path: out/scene1.mp4
+          name: peluru_2
+          path: peluru_2.mp4
