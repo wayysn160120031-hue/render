@@ -11,16 +11,12 @@ jobs:
         with:
           node-version: 22
       - name: Bongkar zip
-        run: unzip -q -o *.zip
+        run: unzip -q -o hiu_kue_remotion.zip -d proyek
       - name: Install
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-dejavu-core
-          npm install
-          npx playwright install --with-deps chromium
+        run: npm ci
+        working-directory: proyek
+      - name: Siapkan browser
+        run: npx remotion browser ensure
+        working-directory: proyek
       - name: Render
-        run: bash render.sh
-      - uses: actions/upload-artifact@v4
-        with:
-          name: video-rudal
-          path: hasil.mp4
+        run: npm run render
