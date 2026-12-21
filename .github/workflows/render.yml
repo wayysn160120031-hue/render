@@ -11,17 +11,14 @@ jobs:
         with:
           node-version: 22
       - name: Bongkar zip
-        run: unzip -q -o ikan-sumpit-remotion.zip -d video
+        run: unzip -q -o wayyfacts-shotgun.zip
       - name: Install
-        run: npm ci
-        working-directory: video
+        run: npm install
       - name: Siapkan browser
         run: npx remotion browser ensure
-        working-directory: video
       - name: Render
         run: npm run render
-        working-directory: video
       - uses: actions/upload-artifact@v4
         with:
-          name: video-ikan-sumpit
-          path: video/out/ikan-sumpit.mp4
+          name: video-shotgun
+          path: out/shotgun.mp4
