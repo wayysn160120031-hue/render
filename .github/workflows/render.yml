@@ -11,23 +11,17 @@ jobs:
         with:
           node-version: 22
       - name: Bongkar zip
-        run: unzip -q -o penguin-remotion.zip
-      - name: Tanam font
-        run: |
-          node <<'EOF'
-          const fs = require('fs');
-          const p = 'src/components/Subtitle.tsx';
-          const b = fs.readFileSync('public/fonts/Poppins-Bold.ttf', 'base64');
-          const s = fs.readFileSync(p, 'utf8');
-          const t = s.replace("staticFile('fonts/Poppins-Bold.ttf')", "'data:font/ttf;base64," + b + "'");
-          if (s === t) throw new Error('Baris font tidak ditemukan');
-          fs.writeFileSync(p, t);
-          EOF
+        run: unzip -q -o penguin-remotion.zip -d proyek
       - name: Install
         run: npm ci
+        working-directory: proyek
+      - name: Siapkan browser
+        run: npx remotion browser ensure
+        working-directory: proyek
       - name: Render
         run: npm run render
+        working-directory: proyek
       - uses: actions/upload-artifact@v4
         with:
           name: penguin
-          path: out/penguin.mp4
+          path: proyek/out/penguin.mp4
