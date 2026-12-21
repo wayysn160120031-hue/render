@@ -5,20 +5,24 @@ jobs:
   render:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: proyek
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Bongkar zip
-        run: unzip -q -o wayyfacts-shotgun.zip
+        run: unzip -q -o hiu_kue_remotion.zip -d proyek
+        working-directory: .
       - name: Install
-        run: npm install
+        run: npm ci
       - name: Siapkan browser
         run: npx remotion browser ensure
       - name: Render
         run: npm run render
       - uses: actions/upload-artifact@v4
         with:
-          name: video-shotgun
-          path: out/shotgun.mp4
+          name: video-hiu
+          path: proyek/out/hiu_kue.mp4
