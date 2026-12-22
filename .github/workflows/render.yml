@@ -11,7 +11,7 @@ jobs:
         with:
           node-version: 22
       - name: Bongkar zip
-        run: unzip -q -o elang-remotion.zip
+        run: unzip -q -o wayyfacts-elang.zip
       - name: Install
         run: npm install
         working-directory: elang
