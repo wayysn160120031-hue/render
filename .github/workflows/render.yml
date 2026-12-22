@@ -11,17 +11,17 @@ jobs:
         with:
           node-version: 22
       - name: Bongkar zip
-        run: unzip -q -o penguin-remotion.zip -d proyek
+        run: unzip -q -o elang-remotion.zip
       - name: Install
-        run: npm ci
-        working-directory: proyek
+        run: npm install
+        working-directory: elang
       - name: Siapkan browser
         run: npx remotion browser ensure
-        working-directory: proyek
+        working-directory: elang
       - name: Render
         run: npm run render
-        working-directory: proyek
+        working-directory: elang
       - uses: actions/upload-artifact@v4
         with:
-          name: penguin
-          path: proyek/out/penguin.mp4
+          name: video-elang
+          path: elang/out/elang.mp4
