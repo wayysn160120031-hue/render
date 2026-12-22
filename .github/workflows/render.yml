@@ -11,17 +11,14 @@ jobs:
         with:
           node-version: 22
       - name: Bongkar zip
-        run: unzip -q -o wayyfacts-elang.zip
+        run: unzip -q -o *.zip
       - name: Install
         run: npm install
-        working-directory: elang
       - name: Siapkan browser
         run: npx remotion browser ensure
-        working-directory: elang
       - name: Render
         run: npm run render
-        working-directory: elang
       - uses: actions/upload-artifact@v4
         with:
-          name: video-elang
-          path: elang/out/elang.mp4
+          name: elang-video
+          path: out/elang.mp4
