@@ -11,24 +11,14 @@ jobs:
         with:
           node-version: 22
       - name: Bongkar zip
-        run: unzip -q -o cheetah-remotion.zip -d proyek
-      - name: Pasang font
-        run: |
-          mkdir -p ~/.fonts
-          for w in ExtraBold Black; do
-            curl -fsSL -o ~/.fonts/Poppins-$w.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/poppins/Poppins-$w.ttf
-          done
-          fc-cache -f
+        run: unzip -q -o semut-tidur-remotion.zip
       - name: Install
-        run: npm install
-        working-directory: proyek
+        run: npm ci
       - name: Siapkan browser
         run: npx remotion browser ensure
-        working-directory: proyek
       - name: Render
         run: npm run render
-        working-directory: proyek
       - uses: actions/upload-artifact@v4
         with:
-          name: video-cheetah
-          path: proyek/out/cheetah.mp4
+          name: video-semut
+          path: out/semut.mp4
