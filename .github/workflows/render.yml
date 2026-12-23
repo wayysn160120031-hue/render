@@ -6,19 +6,23 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - name: Bongkar zip
-        run: unzip -q -o semut-tidur-remotion.zip
+        run: unzip -q -o tidur-semut-remotion.zip
       - name: Install
-        run: npm ci
+        run: npm install
+        working-directory: semut
       - name: Siapkan browser
         run: npx remotion browser ensure
+        working-directory: semut
       - name: Render
         run: npm run render
-      - uses: actions/upload-artifact@v4
+        working-directory: semut
+      - name: Simpan video
+        uses: actions/upload-artifact@v7
         with:
           name: video-semut
-          path: out/semut.mp4
+          path: semut/out/semut.mp4
