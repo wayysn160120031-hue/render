@@ -5,18 +5,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: |
-          unzip -o serigala-remotion-4k.zip
-          f=$(ls *.mp3 *.wav *.m4a 2>/dev/null | head -1)
-          cp "$f" "serigala/public/audio/voiceover.${f##*.}"
+      - run: unzip -o *.zip
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm ci
-        working-directory: serigala
       - run: npm run render
-        working-directory: serigala
       - uses: actions/upload-artifact@v4
         with:
           name: video
-          path: serigala/out/wolves.mp4
+          path: out/wolf-circle.mp4
