@@ -14,4 +14,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: video
-          path: out/cheetah-short.mp4
+          path: out/cacing-beludru.mp4
