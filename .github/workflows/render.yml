@@ -8,7 +8,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Ekstrak proyek
-        run: unzip -o ular-4k60.zip
+        run: unzip -o es-mencair-4k60.zip
 
       - uses: actions/setup-node@v4
         with:
@@ -23,4 +23,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: video
-          path: out/ular-taring.mp4
+          path: out/es-mencair.mp4
