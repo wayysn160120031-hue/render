@@ -1,17 +1,26 @@
 name: Render video
 on: workflow_dispatch
+
 jobs:
   render:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -o ular-4k.zip
+
+      - name: Ekstrak proyek
+        run: unzip -o ular-4k60.zip
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm ci
-      - run: npm run render
+
+      - name: Pasang dependensi
+        run: npm ci
+
+      - name: Render 4K 60fps
+        run: npm run render
+
       - uses: actions/upload-artifact@v4
         with:
           name: video
-          path: out/ular.mp4
+          path: out/ular-taring.mp4
