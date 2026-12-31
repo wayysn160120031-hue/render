@@ -5,15 +5,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -o katak-kayu-4k.zip
+      - run: unzip -o ular-4k.zip
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm ci
-        working-directory: katak
       - run: npm run render
-        working-directory: katak
       - uses: actions/upload-artifact@v4
         with:
           name: video
-          path: katak/out/katak_kayu.mp4
+          path: out/ular.mp4
