@@ -8,21 +8,19 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Ekstrak proyek
-        run: unzip -o semut-4k60.zip
+        run: unzip -o kelelawar-4k60.zip
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
 
       - name: Pasang dependensi
-        working-directory: semut
         run: npm ci
 
       - name: Render 4K 60fps
-        working-directory: semut
         run: npm run render
 
       - uses: actions/upload-artifact@v4
         with:
           name: video
-          path: semut/out/semut-tentara.mp4
+          path: out/kelelawar.mp4
